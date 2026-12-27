@@ -1,0 +1,40 @@
+{
+  "name": "ci-boost",
+  "version": "0.11.0",
+  "description": "Split CI across machines by measured time and resume from where it failed.",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:devgustavogomes/ci-boost",
+  "bin": {
+    "ci-boost": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
+  },
+  "keywords": [
+    "ci",
+    "github-actions",
+    "test-splitting",
+    "parallel",
+    "sharding",
+    "monorepo",
+    "jest"
+  ]
+}

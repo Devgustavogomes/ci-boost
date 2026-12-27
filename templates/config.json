@@ -1,0 +1,11 @@
+{
+  "suites": {
+    "tests": {
+      "machines": 4,
+      "tasks": [
+        "npm run lint",
+        { "command": "npx vitest run {file}", "files": "**/*.test.ts" }
+      ]
+    }
+  }
+}

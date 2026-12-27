@@ -1,0 +1,75 @@
+name: CI Boost
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - id: plan
+        run: npx ci-boost plan tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-boost-plan
+          path: ci-boost-state/
+          retention-days: 1
+          overwrite: true
+
+  machine:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "ci-boost-{plan,progress-tests-${{ matrix.machine }}}"
+          path: ci-boost-state
+          merge-multiple: true
+      - run: npx ci-boost run tests ${{ matrix.machine }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-boost-progress-tests-${{ matrix.machine }}
+          path: ci-boost-state/progress-tests-${{ matrix.machine }}.json
+          retention-days: 1
+          overwrite: true
+
+  finish:
+    needs: [plan, machine]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ci-boost-*
+          path: ci-boost-state
+          merge-multiple: true
+      - run: npx ci-boost finish tests

@@ -1,0 +1,8 @@
+{
+  "suites": {
+    "tests": {
+      "machines": 2,
+      "tasks": ["npm run typecheck", { "command": "node --test {file}", "files": "test/*.test.ts" }]
+    }
+  }
+}
