@@ -1,29 +1,37 @@
 # ci-boost
 
 [![npm](https://img.shields.io/npm/v/ci-boost)](https://www.npmjs.com/package/ci-boost)
-[![license: MIT](https://img.shields.io/npm/l/ci-boost)](LICENSE)
+[![CI](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml/badge.svg)](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml)
+[![license](https://img.shields.io/npm/l/ci-boost)](LICENSE)
 
-**Split your CI across machines by measured time, and resume from where it failed.**
+**English** | [Português](README.pt-BR.md)
 
-Splitting tests by file count leaves one machine working while the others sit idle. ci-boost measures
-how long each task takes, builds machines that finish at about the same time, and reruns only what failed.
+_Split your CI across machines by measured time, and resume from where it failed._
 
-- **Balanced by time.** Each run measures every task, and the next run uses those timings.
+- **Balanced by time.** Every run measures each task, and the next run uses those timings.
 - **Startup aware.** The time a test runner takes to boot is measured too, so the plan knows what an extra machine costs.
 - **Resumable.** "Re-run failed jobs" skips everything that already passed.
-- **Any tool, any language.** A task is a shell command. Jest, Vitest, Playwright, pytest, lint and builds all work.
+- **Any tool, any language.** A task is a shell command: Jest, Vitest, Playwright, pytest, lint, builds.
 - **No server, no account.** Timings live in a git ref of your own repository.
 
-## Contents
+[Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Example](#example) · [Configuration](#configuration) · [Batches](#batches) · [Commands](#commands) · [FAQ](#faq)
 
-- [Quick start](#quick-start)
-- [What it looks like](#what-it-looks-like)
-- [Configuration](#configuration)
-- [Batches](#batches)
-- [Commands](#commands)
-- [How it works](#how-it-works)
-- [Limitations](#limitations)
-- [Contributing](#contributing)
+## Why
+
+Most CIs split tests by file count. Files do not take the same time, so one machine keeps working while
+the others sit idle, and your CI is only as fast as its slowest machine.
+
+Four test files that take 60s, 50s, 10s and 10s, on two machines:
+
+```text
+By file count                           By time (ci-boost)
+machine 1  60 + 50  ███████████ 110s    machine 1  60 + 10  ███████ 70s
+machine 2  10 + 10  ██           20s    machine 2  50 + 10  ██████  60s
+
+CI finishes in 110s                     CI finishes in 70s
+```
+
+Same tests, same two machines, 36% less waiting.
 
 ## Quick start
 
@@ -44,7 +52,64 @@ npx ci-boost init
 
 Edit the tasks, commit and push. GitHub only triggers the automatic resume once that workflow is on your default branch.
 
-## What it looks like
+## How it works
+
+```mermaid
+flowchart LR
+  T[(timings)] --> P[plan]
+  P --> M1[machine 1]
+  P --> M2[machine 2]
+  P --> M3[machine 3]
+  M1 --> F[finish]
+  M2 --> F
+  M3 --> F
+  F --> T
+```
+
+### 1. `plan` splits the work
+
+It lists every task, reads the timings of previous runs and assigns the slowest tasks first, always to the
+lightest machine. A new task, which has no timing yet, counts as the average of the known ones.
+
+Each batch starts on a machine of its own. A machine that would finish early then takes part of the slowest
+batch, but only when that pays for booting one more batch.
+
+### 2. `run` executes one machine
+
+Each machine of the job matrix runs its share and writes every result to `ci-boost-state/` as the task ends.
+A failure does not stop the others. The workflow uploads that directory as an artifact.
+
+### 3. `finish` checks and learns
+
+It fails if any task is pending or failed, which makes it the right job to require in your branch protection.
+Then it averages the new timings with the previous ones, so a single slow run does not distort the next plan.
+
+### 4. Resume runs only what is left
+
+When you click "Re-run failed jobs", the machine downloads its own progress and skips what already passed.
+A machine with 150 tasks and 1 failure runs 1 task.
+
+### How startup is measured
+
+You never configure how long a batch takes to boot. ci-boost measures it on every batch that passes:
+
+```text
+startup = time of the whole command − time of its tasks ÷ tasks running in parallel
+```
+
+A command that takes 90s to run 120s of tasks, two at a time, has a startup of 90 − 120 ÷ 2 = 30s.
+The first plan assumes zero, and the following ones use the measured value.
+
+### Where the data lives
+
+| Data | Place | Lifetime |
+| --- | --- | --- |
+| Plan and progress | Artifacts of the workflow run | `retention-days` in the workflow |
+| Timings | `refs/ci-boost/timings/<suite>` in your repository | Permanent |
+
+The ref does not show up as a branch and does not trigger workflows. Only `finish` needs `contents: write`.
+
+## Example
 
 ### Input
 
@@ -199,17 +264,6 @@ Output:
 - A task without a result counts as failed.
 - If the command fails but no task does, the whole batch counts as failed.
 
-### Measured startup
-
-You do not configure how long a batch takes to boot. ci-boost measures it on every batch that passes:
-
-```text
-startup = time of the whole command − time of its tasks ÷ tasks running in parallel
-```
-
-A command that takes 90s to run 120s of tasks, two at a time, has a startup of 90 − 120 ÷ 2 = 30s.
-The first plan assumes zero, and the following ones use the measured value.
-
 ### Failures that only happen next to other tasks
 
 When up to 5 tasks fail in a batch, each one runs again alone, in a new process:
@@ -228,35 +282,26 @@ When up to 5 tasks fail in a batch, each one runs again alone, in a new process:
 
 Every command exits with `1` on failure. Use `ci-boost <command> --help` for details.
 
-## How it works
+## FAQ
 
-```mermaid
-flowchart LR
-  T[(timings)] --> P[plan]
-  P --> M1[machine 1]
-  P --> M2[machine 2]
-  P --> M3[machine 3]
-  M1 --> F[finish]
-  M2 --> F
-  M3 --> F
-  F --> T
-```
+**What happens on the first run?**
+There are no timings yet, so every task weighs the same. The second run is already balanced.
 
-1. **Plan.** The slowest tasks are placed first, always on the lightest machine. A new task uses the average of the known ones. A machine that would finish early takes part of the slowest batch when that pays for the extra startup.
-2. **Run.** Results are written to `ci-boost-state/` as tasks end, and the workflow uploads that directory as an artifact.
-3. **Finish.** New timings are averaged with the previous ones, so a single slow run does not distort the plan.
+**What if the timings cannot be read or saved?**
+ci-boost prints a warning and carries on. The split is less balanced, but every task still runs.
 
-Timings are stored in `refs/ci-boost/timings/<suite>`. They do not show up as branches and do not
-trigger workflows. Only the `finish` job needs `contents: write`.
+**Do more machines always mean a faster CI?**
+No. The CI never finishes before its slowest task, and each machine pays for its own setup. ci-boost stops
+adding machines once the slowest task is alone.
 
-If the timings cannot be read or saved, ci-boost prints a warning and carries on: every task still runs.
+**Does it work with pull requests from forks?**
+Yes, but they do not update the timings, because their token is read-only.
 
-## Limitations
+**What if a machine dies halfway?**
+Its share starts over, because progress is uploaded when the job ends.
 
-- Pull requests from forks run normally but do not update the timings, because their token is read-only.
-- Progress is uploaded when a job ends. If the machine itself dies, its share starts over.
-- "Re-run all jobs" creates a new plan and starts from scratch. "Re-run failed jobs" resumes.
-- Plans expire with the artifact (`retention-days`). After that, use "Re-run all jobs".
+**My plan expired. What now?**
+Use "Re-run all jobs". It creates a new plan and starts from scratch.
 
 ## Contributing
 
