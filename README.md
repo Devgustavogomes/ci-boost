@@ -4,7 +4,7 @@
 [![CI](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml/badge.svg)](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml)
 [![license](https://img.shields.io/npm/l/ci-boost)](LICENSE)
 
-**English** | [Português](README.pt-BR.md)
+**English** | [Português](docs/README.pt-BR.md)
 
 _Split your CI across machines by measured time, and resume from where it failed._
 

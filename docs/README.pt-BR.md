@@ -2,9 +2,9 @@
 
 [![npm](https://img.shields.io/npm/v/ci-boost)](https://www.npmjs.com/package/ci-boost)
 [![CI](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml/badge.svg)](https://github.com/Devgustavogomes/ci-boost/actions/workflows/ci-boost.yml)
-[![licença](https://img.shields.io/npm/l/ci-boost)](LICENSE)
+[![licença](https://img.shields.io/npm/l/ci-boost)](../LICENSE)
 
-[English](README.md) | **Português**
+[English](../README.md) | **Português**
 
 _Divida seu CI entre máquinas pelo tempo medido e retome de onde parou._
 
@@ -305,8 +305,8 @@ Use "Re-run all jobs". Ele cria um plano novo e começa do zero.
 
 ## Contribuindo
 
-Issues e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
+Issues e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](../CONTRIBUTING.md) (em inglês).
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](../LICENSE)
