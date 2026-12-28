@@ -26,6 +26,7 @@
     "@jest/reporters": "^30.5.2",
     "@types/node": "^22.20.8",
     "jest": "^30.5.2",
+    "jest-29": "npm:jest@^29.7.0",
     "typescript": "^7.1.2"
   },
   "dependencies": {
