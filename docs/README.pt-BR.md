@@ -18,20 +18,21 @@ _Divida seu CI entre máquinas pelo tempo medido e retome de onde parou._
 
 ## Por quê
 
-A maioria dos CIs divide os testes pela quantidade de arquivos. Só que os arquivos não levam o mesmo tempo:
-uma máquina continua trabalhando enquanto as outras ficam paradas, e o CI só termina quando a mais lenta termina.
+O ci-boost é uma biblioteca para deixar o seu CI mais rápido. Ele separa os seus jobs entre máquinas de forma
+inteligente: mede quanto cada tarefa leva de verdade e usa esses tempos para dar a cada máquina uma quantidade
+parecida de trabalho. Nenhuma máquina fica parada esperando a outra, e o CI inteiro termina antes.
 
-Quatro arquivos de teste que levam 60s, 50s, 10s e 10s, em duas máquinas:
+Por exemplo, quatro tarefas que levam 60s, 50s, 10s e 10s, em duas máquinas:
 
 ```text
-Por quantidade                          Por tempo (ci-boost)
+Sem equilíbrio                          Com o ci-boost
 máquina 1  60 + 50  ███████████ 110s    máquina 1  60 + 10  ███████ 70s
 máquina 2  10 + 10  ██           20s    máquina 2  50 + 10  ██████  60s
 
 O CI termina em 110s                    O CI termina em 70s
 ```
 
-Os mesmos testes, nas mesmas duas máquinas, com 36% menos espera.
+As mesmas tarefas, nas mesmas duas máquinas, com 36% menos espera.
 
 ## Início rápido
 

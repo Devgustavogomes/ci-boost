@@ -18,20 +18,21 @@ _Split your CI across machines by measured time, and resume from where it failed
 
 ## Why
 
-Most CIs split tests by file count. Files do not take the same time, so one machine keeps working while
-the others sit idle, and your CI is only as fast as its slowest machine.
+ci-boost is a library that makes your CI faster. It splits your jobs across machines, and it does so
+intelligently: it measures how long each task really takes and uses those times to give every machine a
+similar amount of work. No machine sits idle waiting for another, so the whole CI finishes sooner.
 
-Four test files that take 60s, 50s, 10s and 10s, on two machines:
+For example, four tasks that take 60s, 50s, 10s and 10s, on two machines:
 
 ```text
-By file count                           By time (ci-boost)
+Unbalanced                              With ci-boost
 machine 1  60 + 50  ███████████ 110s    machine 1  60 + 10  ███████ 70s
 machine 2  10 + 10  ██           20s    machine 2  50 + 10  ██████  60s
 
 CI finishes in 110s                     CI finishes in 70s
 ```
 
-Same tests, same two machines, 36% less waiting.
+Same tasks, same two machines, 36% less waiting.
 
 ## Quick start
 
