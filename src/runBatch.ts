@@ -1,12 +1,13 @@
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import type { Batch } from './config.ts';
 import { runShell } from './shell.ts';
 import type { Results, TaskResult } from './state.ts';
 
 const RESULTS_POLL_INTERVAL_MS = 2_000;
 const MAX_FAILURES_TO_RETRY_ALONE = 5;
+const JEST_REPORTER = join(import.meta.dirname, `jestReporter${extname(import.meta.filename)}`);
 
 export type BatchCommand = Pick<Batch, 'command' | 'parallelTasks'>;
 
@@ -76,6 +77,7 @@ async function runBatch(command: string, tasks: string[], onResults: BatchListen
   const { exitCode, seconds } = await runShell(command, {
     CI_BOOST_TASKS_FILE: tasksFile,
     CI_BOOST_RESULTS_FILE: resultsFile,
+    CI_BOOST_JEST_REPORTER: JEST_REPORTER,
   });
   clearInterval(polling);
 

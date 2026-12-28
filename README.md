@@ -246,6 +246,7 @@ Your command receives two environment variables:
 | --- | --- | --- |
 | `CI_BOOST_TASKS_FILE` | input | The tasks to run, one per line |
 | `CI_BOOST_RESULTS_FILE` | output | One JSON line appended as each task ends |
+| `CI_BOOST_JEST_REPORTER` | input | Path of the built-in Jest reporter, which writes the results for you |
 
 Input:
 
@@ -264,6 +265,22 @@ Output:
 - `status` is `passed` or `failed`.
 - A task without a result counts as failed.
 - If the command fails but no task does, the whole batch counts as failed.
+
+### Jest
+
+With Jest you do not write the results yourself. Pass the built-in reporter to it:
+
+```json
+{
+  "name": "unit",
+  "list": "npx jest --listTests | sed \"s|$(pwd -P)/||\"",
+  "command": "xargs npx jest --reporters=default --reporters=\"$CI_BOOST_JEST_REPORTER\" --runTestsByPath < \"$CI_BOOST_TASKS_FILE\"",
+  "parallelTasks": 2
+}
+```
+
+Each test file is a task. A file that is not in the list is treated as a group: each of its top-level `describe`
+blocks counts as the task it is named after, such as `describe('src/cart.spec.ts')`.
 
 ### Failures that only happen next to other tasks
 

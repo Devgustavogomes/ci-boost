@@ -12,7 +12,10 @@ export async function readTimings(suite: string): Promise<Timings> {
   await git(['fetch', '--quiet', '--no-tags', '--no-write-fetch-head', 'origin', `+${ref}*:${ref}*`]);
 
   const existingRef = await git(['for-each-ref', '--format=%(refname)', ref]);
-  return existingRef ? JSON.parse(await git(['cat-file', 'blob', ref])) : { tasks: {}, startup: {} };
+  if (!existingRef) return { tasks: {}, startup: {} };
+
+  const { tasks = {}, startup = {} }: Partial<Timings> = JSON.parse(await git(['cat-file', 'blob', ref]));
+  return { tasks, startup };
 }
 
 // A single push for every suite: GitHub recommends at most 6 pushes per minute per repository.

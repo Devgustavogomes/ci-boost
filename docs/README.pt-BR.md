@@ -67,6 +67,22 @@ flowchart LR
   F --> T
 ```
 
+### Jest
+
+Com o Jest você não precisa gravar os resultados. Passe para ele o reporter que já vem no pacote:
+
+```json
+{
+  "name": "unit",
+  "list": "npx jest --listTests | sed \"s|$(pwd -P)/||\"",
+  "command": "xargs npx jest --reporters=default --reporters=\"$CI_BOOST_JEST_REPORTER\" --runTestsByPath < \"$CI_BOOST_TASKS_FILE\"",
+  "parallelTasks": 2
+}
+```
+
+Cada arquivo de teste é uma tarefa. Um arquivo que não está na lista é tratado como um grupo: cada `describe` do
+primeiro nível conta como a tarefa que dá nome a ele, como em `describe('src/cart.spec.ts')`.
+
 ### 1. O `plan` divide o trabalho
 
 Ele lista as tarefas, lê os tempos das execuções anteriores e distribui da mais lenta para a mais rápida,
@@ -246,6 +262,7 @@ Seu comando recebe duas variáveis de ambiente:
 | --- | --- | --- |
 | `CI_BOOST_TASKS_FILE` | entrada | As tarefas a rodar, uma por linha |
 | `CI_BOOST_RESULTS_FILE` | saída | Uma linha de JSON acrescentada quando cada tarefa termina |
+| `CI_BOOST_JEST_REPORTER` | entrada | Caminho do reporter de Jest que já vem no pacote e grava os resultados por você |
 
 Entrada:
 
