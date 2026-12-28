@@ -53,6 +53,17 @@ O `init` cria três arquivos e nunca sobrescreve um que já existe:
 
 Ajuste as tarefas, faça o commit e o push. O GitHub só dispara a retomada automática quando esse workflow está na branch padrão.
 
+### Deixe a sua IA configurar
+
+O ci-boost vem com uma skill que ensina agentes de código, como Claude Code, Cursor e Codex, a configurá-lo no seu projeto:
+
+```sh
+npx skills add Devgustavogomes/ci-boost
+```
+
+Depois é só pedir: _"configure o ci-boost neste repositório"_. O agente lê o seu CI atual, escolhe a configuração certa,
+adapta o workflow e confere se nenhum teste ficou de fora.
+
 ## Como funciona
 
 ```mermaid
@@ -74,7 +85,7 @@ Com o Jest você não precisa gravar os resultados. Passe para ele o reporter qu
 ```json
 {
   "name": "unit",
-  "list": "npx jest --listTests | sed \"s|$(pwd -P)/||\"",
+  "list": "files=$(npx jest --listTests) && echo \"$files\" | sed \"s|$(pwd -P)/||\"",
   "command": "xargs npx jest --reporters=default --reporters=\"$CI_BOOST_JEST_REPORTER\" --runTestsByPath < \"$CI_BOOST_TASKS_FILE\"",
   "parallelTasks": 2
 }

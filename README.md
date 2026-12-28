@@ -53,6 +53,17 @@ npx ci-boost init
 
 Edit the tasks, commit and push. GitHub only triggers the automatic resume once that workflow is on your default branch.
 
+### Let your AI agent set it up
+
+ci-boost ships with a skill that teaches coding agents, such as Claude Code, Cursor and Codex, to configure it in your project:
+
+```sh
+npx skills add Devgustavogomes/ci-boost
+```
+
+Then ask: _"set up ci-boost in this repository"_. The agent reads your current CI, picks the right configuration,
+adapts the workflow and checks that no test was left out.
+
 ## How it works
 
 ```mermaid
@@ -273,7 +284,7 @@ With Jest you do not write the results yourself. Pass the built-in reporter to i
 ```json
 {
   "name": "unit",
-  "list": "npx jest --listTests | sed \"s|$(pwd -P)/||\"",
+  "list": "files=$(npx jest --listTests) && echo \"$files\" | sed \"s|$(pwd -P)/||\"",
   "command": "xargs npx jest --reporters=default --reporters=\"$CI_BOOST_JEST_REPORTER\" --runTestsByPath < \"$CI_BOOST_TASKS_FILE\"",
   "parallelTasks": 2
 }
